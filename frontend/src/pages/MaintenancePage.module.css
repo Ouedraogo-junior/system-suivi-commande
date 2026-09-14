@@ -1,0 +1,60 @@
+/* src/pages/MaintenancePage.module.css */
+
+.page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: linear-gradient(180deg, var(--cream) 0%, #ece6da 100%);
+}
+
+.card {
+  max-width: 480px;
+  width: 100%;
+  text-align: center;
+  background: var(--white);
+  border-radius: 20px;
+  padding: 48px 36px;
+  box-shadow: 0 12px 40px rgba(26, 92, 42, 0.12);
+  border: 1px solid rgba(26, 92, 42, 0.08);
+}
+
+.logo {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  margin-bottom: 20px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(26, 92, 42, 0.1);
+  color: var(--green-dark);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  margin-bottom: 18px;
+}
+
+.title {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-dark);
+  margin-bottom: 14px;
+}
+
+.text {
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--text-dark);
+  margin-bottom: 10px;
+}
+
+.subtext {
+  font-size: 14px;
+  color: var(--text-muted);
+}

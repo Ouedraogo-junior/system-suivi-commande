@@ -1,5 +1,6 @@
 // src/lib/axios.js
 import axios from 'axios';
+import { maintenanceBus } from './maintenanceBus';
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
@@ -22,6 +23,11 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
+    if (error.response?.status === 503 && error.response?.data?.maintenance) {
+      maintenanceBus.trigger(error.response.data.message);
+      return Promise.reject(error);
+    }
+
     if (error.response?.status === 401) {
       localStorage.removeItem('token');
       localStorage.removeItem('user');

@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { ProtectedRoute } from './components/layout/ProtectedRoute';
+import { MaintenanceGate } from './components/layout/MaintenanceGate';
 
 import LoginPage          from './pages/auth/LoginPage';
 import DashboardPage      from './pages/dashboard/DashboardPage';
@@ -21,6 +22,7 @@ import ContactPage     from './pages/public/ContactPage';
 
 export default function App() {
   return (
+    <MaintenanceGate>
     <AuthProvider>
       <Routes>
 
@@ -74,5 +76,6 @@ export default function App() {
 
       </Routes>
     </AuthProvider>
+    </MaintenanceGate>
   );
 }

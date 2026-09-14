@@ -10,6 +10,11 @@ use App\Http\Controllers\Api\DocumentController;
 use App\Http\Controllers\Api\StatistiquesController;
 use Illuminate\Support\Facades\Route;
 
+// Statut de l'application — interrogé par le frontend au chargement pour
+// détecter le mode maintenance (cette route passe par le middleware du
+// groupe "api", donc elle renvoie elle aussi 503 si la maintenance est active)
+Route::get('status', fn () => response()->json(['status' => 'ok']));
+
 // Auth — sans middleware
 Route::prefix('auth')->group(function () {
     Route::post('login', [AuthController::class, 'login']);
