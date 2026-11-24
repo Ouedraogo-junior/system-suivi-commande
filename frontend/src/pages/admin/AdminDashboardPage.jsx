@@ -7,6 +7,7 @@ import Button from '../../components/ui/Button';
 import Badge from '../../components/ui/Badge';
 import api from '../../lib/axios';
 import styles from './AdminPage.module.css';
+import { isReadOnlyError } from '../../lib/readOnly';
 
 function formatMontant(v) {
   return Number(v || 0).toLocaleString('fr-FR');
@@ -152,7 +153,8 @@ export default function AdminDashboardPage() {
     try {
       await api.patch(`/agents/${agent.id}/toggle`);
       fetchData();
-    } catch {
+    } catch (e) {
+      if (isReadOnlyError(e)) return; // mode consultation : déjà notifié
       alert('Erreur lors de la mise à jour.');
     }
   };
@@ -169,6 +171,7 @@ export default function AdminDashboardPage() {
       setModal(null);
       fetchData();
     } catch (e) {
+      if (isReadOnlyError(e)) return; // mode consultation : déjà notifié
       const msg = e.response?.data?.message ?? 'Erreur lors de l\'enregistrement.';
       alert(msg);
     } finally {

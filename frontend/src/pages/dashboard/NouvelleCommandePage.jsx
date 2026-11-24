@@ -11,6 +11,7 @@ import RecapitulatifSection from '../../components/dashboard/nouvellecommande/Re
 import { ModalVersement } from '../dashboard/commandedetail/ModalsCommande';
 import api from '../../lib/axios';
 import styles from './NouvelleCommandePage.module.css';
+import { isReadOnlyError } from '../../lib/readOnly';
 
 const nouvelleLigne = () => ({
   _key:          Math.random(),
@@ -56,6 +57,7 @@ export default function NouvelleCommandePage() {
       setCommandeCree(data);
       setModalVersement(false);
     } catch (e) {
+      if (isReadOnlyError(e)) return; // mode consultation : déjà notifié
       alert(e.response?.data?.message ?? 'Erreur lors de l\'enregistrement du versement.');
     } finally {
       setVersementLoading(false);
@@ -136,6 +138,7 @@ export default function NouvelleCommandePage() {
 
       setCommandeCree(data);
     } catch (e) {
+      if (isReadOnlyError(e)) return; // mode consultation : déjà notifié
       const msg = e.response?.data?.message ?? 'Erreur lors de la création.';
       alert(msg);
     } finally {

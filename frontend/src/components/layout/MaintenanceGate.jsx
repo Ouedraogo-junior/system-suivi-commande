@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 import api from '../../lib/axios';
 import { maintenanceBus } from '../../lib/maintenanceBus';
 import MaintenancePage from '../../pages/MaintenancePage';
+import { readOnlyBus } from '../../lib/readOnly';
+import { ReadOnlyProvider } from '../../context/ReadOnlyContext';
 
 /**
  * Vérifie l'état de maintenance AVANT de monter le reste de l'application
@@ -15,6 +17,9 @@ import MaintenancePage from '../../pages/MaintenancePage';
  *   reçoit un 503 « maintenance » — par exemple si la maintenance est activée
  *   pendant que quelqu'un utilise déjà le site — on bascule immédiatement
  *   sur la page de maintenance, sans attendre un rechargement.
+ * - Mode lecture seule (/status renvoie read_only: true) : l'application est
+ *   affichée normalement, enveloppée dans <ReadOnlyProvider> qui ajoute un
+ *   bandeau « mode consultation » et une notification à chaque action refusée.
  */
 export function MaintenanceGate({ children }) {
   const [checking, setChecking] = useState(true);
@@ -27,6 +32,11 @@ export function MaintenanceGate({ children }) {
 
     api
       .get('/status')
+      .then(({ data }) => {
+        // Mode lecture seule : le site reste affiché, seules les actions
+        // sont bloquées (bandeau + notification gérés par ReadOnlyProvider).
+        readOnlyBus.set(Boolean(data?.read_only), data?.message);
+      })
       .catch((error) => {
         if (error.response?.status === 503 && error.response?.data?.maintenance) {
           setMaintenance({ message: error.response.data.message });
@@ -47,5 +57,5 @@ export function MaintenanceGate({ children }) {
     return <MaintenancePage message={maintenance.message} />;
   }
 
-  return children;
+  return <ReadOnlyProvider>{children}</ReadOnlyProvider>;
 }

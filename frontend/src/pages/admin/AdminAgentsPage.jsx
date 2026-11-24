@@ -4,6 +4,7 @@ import Button from '../../components/ui/Button';
 import api from '../../lib/axios';
 import styles from './AdminAgentsPage.module.css';
 import { useAuth } from '../../context/AuthContext';
+import { isReadOnlyError } from '../../lib/readOnly';
 
 function getInitiales(nom = '') {
   return nom.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
@@ -101,7 +102,8 @@ export default function AdminAgentsPage() {
     try {
       await api.patch(`/agents/${agent.id}/toggle`);
       fetchAgents();
-    } catch {
+    } catch (e) {
+      if (isReadOnlyError(e)) return; // mode consultation : déjà notifié
       alert('Erreur lors de la mise à jour.');
     }
   };
@@ -117,6 +119,7 @@ export default function AdminAgentsPage() {
       setModal(null);
       fetchAgents();
     } catch (e) {
+      if (isReadOnlyError(e)) return; // mode consultation : déjà notifié
       alert(e.response?.data?.message ?? 'Erreur lors de l\'enregistrement.');
     } finally {
       setSave(false);

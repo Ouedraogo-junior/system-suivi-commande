@@ -5,6 +5,7 @@ import Button from '../../components/ui/Button';
 import Badge from '../../components/ui/Badge';
 import api from '../../lib/axios';
 import styles from './ClientsPage.module.css';
+import { isReadOnlyError } from '../../lib/readOnly';
 
 // ===== HELPERS =====
 function getInitiales(nom = '') {
@@ -217,7 +218,8 @@ export default function ClientsPage() {
       }
       setModalClient(null);
       fetchClients();
-    } catch {
+    } catch (e) {
+      if (isReadOnlyError(e)) return; // mode consultation : déjà notifié
       alert('Erreur lors de l\'enregistrement.');
     } finally {
       setSaveLoading(false);

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import Button from '../../ui/Button';
 import api from '../../../lib/axios';
 import styles from '../../../pages/dashboard/NouvelleCommandePage.module.css';
+import { isReadOnlyError } from '../../../lib/readOnly';
 
 // ── Recherche client ──────────────────────────────────────────────────────────
 function ClientSearch({ value, onChange, onSelect }) {
@@ -126,7 +127,8 @@ export default function ClientSection({ clientSelectionne, onSelect, onDeselect,
       onSelect(data);
       setClientSearch(data.nom_complet);
       setShowModal(false);
-    } catch {
+    } catch (e) {
+      if (isReadOnlyError(e)) return; // mode consultation : déjà notifié
       alert('Erreur lors de la création du client.');
     } finally {
       setClientLoading(false);

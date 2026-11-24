@@ -4,6 +4,7 @@ import Button from '../../components/ui/Button';
 // import Badge from '../../components/ui/Badge';
 import api from '../../lib/axios';
 import styles from './TransactionsPage.module.css';
+import { isReadOnlyError } from '../../lib/readOnly';
 
 // ===== HELPERS =====
 function formatMontant(v) {
@@ -221,6 +222,7 @@ export default function TransactionsPage() {
       fetchStats();
       fetchTransactions();
     } catch (e) {
+      if (isReadOnlyError(e)) return; // mode consultation : déjà notifié
       alert(e.response?.data?.message ?? 'Erreur lors de l\'enregistrement.');
     } finally {
       setSave(false);
@@ -234,7 +236,8 @@ export default function TransactionsPage() {
       await api.delete(`/transactions/${id}`);
       fetchStats();
       fetchTransactions();
-    } catch {
+    } catch (e) {
+      if (isReadOnlyError(e)) return; // mode consultation : déjà notifié
       alert('Erreur lors de la suppression.');
     }
   };

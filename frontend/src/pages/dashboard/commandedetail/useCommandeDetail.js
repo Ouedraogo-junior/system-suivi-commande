@@ -1,6 +1,7 @@
 // src/components/dashboard/commandedetail/useCommandeDetail.js
 import { useState, useEffect } from 'react';
 import api from '../../../lib/axios';
+import { isReadOnlyError } from '../../../lib/readOnly';
 
 // ===== CONSTANTES =====
 export const SERVICES_LABELS = {
@@ -84,7 +85,8 @@ export default function useCommandeDetail(id) {
       await api.patch(`/commandes/${id}/statut`, payload);
       await fetchCommande();
       return true;
-    } catch {
+    } catch (e) {
+      if (isReadOnlyError(e)) return false; // mode consultation : déjà notifié
       alert('Erreur lors du changement de statut.');
       return false;
     } finally {
@@ -99,6 +101,7 @@ export default function useCommandeDetail(id) {
       await fetchCommande();
       return true;
     } catch (e) {
+      if (isReadOnlyError(e)) return false; // mode consultation : déjà notifié
       alert(e.response?.data?.message ?? 'Erreur lors de l\'enregistrement.');
       return false;
     } finally {
@@ -113,6 +116,7 @@ export default function useCommandeDetail(id) {
       await fetchCommande();
       return true;
     } catch (e) {
+      if (isReadOnlyError(e)) return false; // mode consultation : déjà notifié
       alert(e.response?.data?.message ?? 'Erreur lors de la modification.');
       return false;
     } finally {
@@ -127,6 +131,7 @@ export default function useCommandeDetail(id) {
       await api.delete(`/commandes/${id}/versements/${versementId}`);
       await fetchCommande();
     } catch (e) {
+      if (isReadOnlyError(e)) return; // mode consultation : déjà notifié
       alert(e.response?.data?.message ?? 'Erreur lors de la suppression.');
     } finally {
       setActionLoad(false);
@@ -140,6 +145,7 @@ export default function useCommandeDetail(id) {
       await fetchCommande();
       return true;
     } catch (e) {
+      if (isReadOnlyError(e)) return false; // mode consultation : déjà notifié
       alert(e.response?.data?.message ?? 'Erreur lors de la modification.');
       return false;
     } finally {
@@ -154,6 +160,7 @@ export default function useCommandeDetail(id) {
       await fetchCommande();
       return true;
     } catch (e) {
+      if (isReadOnlyError(e)) return false; // mode consultation : déjà notifié
       alert(e.response?.data?.message ?? 'Erreur lors de la modification.');
       return false;
     } finally {

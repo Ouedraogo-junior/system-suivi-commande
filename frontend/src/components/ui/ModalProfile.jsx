@@ -4,6 +4,7 @@ import Button from './Button';
 import api from '../../lib/axios';
 import { useAuth } from '../../context/AuthContext';
 import styles from './ModalProfile.module.css';
+import { isReadOnlyError } from '../../lib/readOnly';
 
 export default function ModalProfile({ onClose }) {
   const { user, updateUser } = useAuth();
@@ -40,6 +41,7 @@ export default function ModalProfile({ onClose }) {
       setPassword('');
       setPasswordConfirmation('');
     } catch (err) {
+      if (isReadOnlyError(err)) return; // mode consultation : déjà notifié
       if (err.response?.status === 422) {
         setErrors(err.response.data.errors || {});
       } else {

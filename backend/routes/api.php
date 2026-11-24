@@ -13,7 +13,14 @@ use Illuminate\Support\Facades\Route;
 // Statut de l'application — interrogé par le frontend au chargement pour
 // détecter le mode maintenance (cette route passe par le middleware du
 // groupe "api", donc elle renvoie elle aussi 503 si la maintenance est active)
-Route::get('status', fn () => response()->json(['status' => 'ok']));
+// et le mode lecture seule (read_only = true : consultation uniquement).
+Route::get('status', fn () => response()->json([
+    'status'    => 'ok',
+    'read_only' => (bool) config('maintenance.read_only.enabled'),
+    'message'   => config('maintenance.read_only.enabled')
+        ? config('maintenance.read_only.message')
+        : null,
+]));
 
 // Auth — sans middleware
 Route::prefix('auth')->group(function () {

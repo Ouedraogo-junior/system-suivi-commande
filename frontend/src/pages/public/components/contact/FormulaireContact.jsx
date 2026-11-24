@@ -1,6 +1,7 @@
 // src/pages/public/components/contact/FormulaireContact.jsx
 import { useState } from 'react';
 import styles from './ContactComponents.module.css';
+import { useReadOnly } from '../../../../context/ReadOnlyContext';
 
 const WHATSAPP_NUMBER = '22655088636';
 
@@ -40,6 +41,7 @@ export default function FormulaireContact({ t }) {
 
   const [form, setForm] = useState({ nom: '', email: '', service: f.service.options[0], message: '' });
   const [error, setError] = useState(false);
+  const { readOnly, notifyBlocked } = useReadOnly();
 
   function handleChange(e) {
     setForm(prev => ({ ...prev, [e.target.name]: e.target.value }));
@@ -47,6 +49,11 @@ export default function FormulaireContact({ t }) {
   }
 
   function handleSubmit() {
+    // Mode consultation : le formulaire reste visible mais l'envoi est bloqué.
+    if (readOnly) {
+      notifyBlocked();
+      return;
+    }
     if (!form.nom.trim() || !form.email.trim() || !form.message.trim()) {
       setError(true);
       return;

@@ -1,6 +1,7 @@
 // src/components/ui/modaldocument/useDocumentModal.js
 import { useState } from 'react';
 import api from '../../../lib/axios';
+import { isReadOnlyError } from '../../../lib/readOnly';
 
 export const REMISE_OPTIONS   = [0, 20, 30, 50];
 export const ACOMPTE_OPTIONS  = [0, 50, 70, 100];
@@ -141,7 +142,8 @@ const handleTelecharger = async () => {
 
     window.URL.revokeObjectURL(url);
     onClose();
-  } catch {
+  } catch (e) {
+    if (isReadOnlyError(e)) return; // mode consultation : déjà notifié
     alert('Erreur lors de la génération du document.');
   } finally {
     setGenerating(false);
@@ -171,7 +173,8 @@ const handleImprimer = async () => {
     }, 60000); // 1 minute, ajustable
 
     onClose();
-  } catch {
+  } catch (e) {
+    if (isReadOnlyError(e)) return; // mode consultation : déjà notifié
     alert('Erreur lors de la génération du document.');
   } finally {
     setGenerating(false);
